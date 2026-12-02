@@ -11,7 +11,7 @@ const MENUS={
  aiuto:()=>[['Aiuto'],['Come si usa',guideModal,'i passi di un progetto'],['Scorciatoie da tastiera',help,''],['Test automatici',testModal,'verifica del programma']]};
 let MACT=[];
 function menuUI(){MACT=[];for(const k of Object.keys(MENUS)){const el=$('#menu-'+k);if(!el)continue;el.innerHTML=MENUS[k]().map(([n,f,d])=>{if(!f)return`<div class="mh">${n}</div>`;MACT.push(f);return`<button data-a="${MACT.length-1}">${n}${d?`<small>${d}</small>`:''}</button>`}).join('')}
- const vb=$('#mver');if(vb)vb.textContent=`Verifiche ${mode==='el'?'impianto':mode==='it'?'rete':'progetto'} ▾`}
+ const vb=$('#mver'),mo=matchMedia('(max-width:760px)').matches;if(vb)vb.textContent=mo?'Verifiche ▾':`Verifiche ${mode==='el'?'impianto':mode==='it'?'rete':'progetto'} ▾`}
 for(const k of Object.keys(MENUS)){const b=$('#m'+k),m=$('#menu-'+k);if(!b||!m)continue;b.onclick=e=>{e.stopPropagation();const o=m.hidden;if(o)menuUI();closeMenus();m.hidden=!o;b.setAttribute('aria-expanded',String(o))};m.onclick=e=>{const x=e.target.closest('button[data-a]');if(!x)return;closeMenus();MACT[+x.dataset.a]()}}
 // ——— riepilogo delle verifiche
 function statusItems(){const I=[],add=(area,n,ok,det,fn,warn)=>I.push({area,n,ok,det,fn,warn}),hasEl=els.some(e=>e.k==='el'),hasIt=els.some(e=>e.k==='it');
@@ -44,3 +44,18 @@ function guideModal(){const S=[['1','Disegna la pianta','Vista Pianta. Muri (W) 
  modal(`<h2>Come si usa</h2><p class="muted" style="margin:0">Un progetto in sei passi. La guida completa e il manuale tecnico con regole e formule sono disponibili come documenti PDF.</p><div style="display:grid;gap:10px;margin-top:12px">${S.map(([n,t,d])=>`<div style="display:flex;gap:14px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center">${n}</b><div><b>${t}</b><p class="muted" style="margin:2px 0 0;font-size:14px">${d}</p></div></div>`).join('')}</div>`)}
 
 {const _sm=setMode;setMode=function(m){_sm(m);menuUI()}}
+// ——— telefono: etichette brevi, pannello a scomparsa, chiusura delle finestre
+{const SH={arch:'Pianta',el:'Elettrico',it:'Rete'};document.querySelectorAll('#modes button').forEach(b=>{const t=b.lastChild;if(t&&t.nodeType===3){const sp=document.createElement('span');sp.className='lf';sp.textContent=t.textContent;t.replaceWith(sp);const s2=document.createElement('span');s2.className='ls';s2.textContent=SH[b.dataset.m]||sp.textContent;b.append(s2)}})}
+{const A=document.querySelector('aside'),W=$('#wrap'),sb=document.createElement('button');sb.id='sheetb';sb.type='button';sb.setAttribute('aria-controls','tabs');W.append(sb);
+ const x=document.createElement('button');x.id='sheetx';x.type='button';x.setAttribute('aria-label','Chiudi il pannello');x.textContent='✕';A.prepend(x);
+ const mob=()=>matchMedia('(max-width:760px)').matches,lbl=()=>{const t=document.querySelector('#tabs .tab.on');sb.innerHTML=`${sel?'<span class="dot"></span>Proprietà':(t?t.textContent:'Pannello')} ▴`};
+ window.sheet=o=>{A.classList.toggle('open',o);sb.hidden=!!o;if(!o)lbl()};
+ sb.onclick=()=>sheet(true);x.onclick=()=>sheet(false);
+ $('#tabs').addEventListener('click',()=>setTimeout(lbl));
+ // apri il pannello quando si sceglie un simbolo dalla libreria? no: chiudilo, così si tocca la tavola
+ A.addEventListener('click',e=>{if(mob()&&e.target.closest('#p-lib .grid2 button,#p-lib .pal button,#pre button,#elpal button,#itpal button'))setTimeout(()=>sheet(false),120)});
+ setInterval(()=>{if(!A.classList.contains('open'))lbl()},700);lbl()}
+{const m=$('#modal'),b=document.createElement('button');b.id='mx2';b.type='button';b.setAttribute('aria-label','Chiudi');b.textContent='✕';b.onclick=closeModal;m.append(b)}
+if(matchMedia('(max-width:760px)').matches)setTimeout(()=>{const f=$('#fit');f&&f.click()},300);
+{const b=$('#simb');if(b)b.innerHTML='▶<span class="lf"> Simula</span>'}
+{const sb=$('#simbar'),add=()=>{if(!sb.children.length||$('#sm-more'))return;const b=document.createElement('button');b.id='sm-more';b.className='b';b.type='button';b.setAttribute('aria-label','Altre impostazioni della simulazione');b.textContent='⋯';b.onclick=()=>{sb.classList.toggle('more');b.setAttribute('aria-expanded',sb.classList.contains('more'))};const x=$('#sm-x');x?sb.insertBefore(b,x):sb.append(b)};new MutationObserver(add).observe(sb,{childList:true})}
