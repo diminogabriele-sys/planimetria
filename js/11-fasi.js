@@ -2,8 +2,18 @@
 const PH=['L1','L2','L3'];
 // Icc trifase al punto di consegna: valore impostato oppure convenzionale CEI 0-21 per forniture fino a 33 kW (10 kA; oltre, impostare 15 kA)
 const ik3Of=()=>{if(+SCx().ik3>0)return+SCx().ik3;// stima senza calc(): evita la ricorsione
- const cp=circ.map(c=>els.filter(e=>e.k==='el'&&e.c===c.id).reduce((s,e)=>s+(+e.P||0),0)*(+c.ku||1)),n=cp.filter(x=>x>0).length,kc=+proj.kc>0?+proj.kc:(n<=1?1:n<=3?.9:n<=5?.8:n<=9?.7:.6),Pk=cp.reduce((a,b)=>a+b,0)*kc/1000,pi=PIMP.find(x=>pdisp(x)>=Pk)||100;
+ const Pk=pkFast()/1000,pi=PIMP.find(x=>pdisp(x)>=Pk)||100;
  return pdisp(pi)>33?15:10};
+// stima rapida della potenza contemporanea senza calc() (evita la ricorsione)
+const pkFast=()=>{const cp=circ.map(c=>els.filter(e=>e.k==='el'&&e.c===c.id).reduce((s,e)=>s+(+e.P||0),0)*(+c.ku||1)),n=cp.filter(x=>x>0).length,kc=+proj.kc>0?+proj.kc:(n<=1?1:n<=3?.9:n<=5?.8:n<=9?.7:.6);return cp.reduce((a,b)=>a+b,0)*kc};
+// linea di alimentazione (montante) dal contatore al quadro: lunghezza lm (m) e sezione sm (mm²) in Cortocircuito
+const montOf=()=>{const s=SCx(),L=+s.lm||0,S=+s.sm||0;return L>0&&S>0?{L,S,R:.0178*L/S,X:.08e-3*L}:null};
+// Icc massime al quadro (conduttori freddi) e minima fase-neutro (conduttori caldi, k_t)
+const ikQE1=()=>{const m=montOf(),ik=(+SCx().ik||6)*1000;return m?230/(230/ik+2*m.R)/1000:ik/1000};
+const ikQE1min=()=>{const m=montOf(),ik=(+SCx().ik||6)*1000;return m?230/(230/ik+2*m.R*(+scfg().rete.kt||1.5))/1000:ik/1000};
+const ik3QE=()=>{const m=montOf(),ik3=ik3Of()*1000;if(!m)return ik3/1000;const Zq=1.05*400/(Math.sqrt(3)*ik3);return 1.05*400/(Math.sqrt(3)*(Zq+Math.hypot(m.R,m.X)))/1000};
+// caduta di tensione sul montante con la corrente contemporanea del quadro
+const dVmont=()=>{const m=montOf();if(!m)return 0;const Pk=pkFast(),tri=circ.some(c=>c.sys==='3F')||Pk>6000,V=tri?400:230,cos=.9,sin=Math.sqrt(1-cos*cos),Ib=Pk/((tri?Math.sqrt(3):1)*V*cos);return(tri?Math.sqrt(3):2)*m.L*Ib*(.023/m.S*cos+.00008*sin)/V*100};
 const supplyTri=()=>circ.some(c=>c.sys==='3F')||totals().Pk>6000;
 // ripartizione delle fasi: i circuiti monofase con fase "auto" vanno sulla fase più scarica, dal più carico al meno carico
 function phaseMap(useSim){const out={},load={L1:0,L2:0,L3:0},cur=c=>useSim&&SIM.S&&SIM.S.c[c.id]?SIM.S.c[c.id].I:calc(c).Ib;
@@ -17,8 +27,8 @@ function phaseCalc(I){const L1=I.L1||0,L2=I.L2||0,L3=I.L3||0,re=L1-.5*L2-.5*L3,i
 function phaseLoads(useSim,k){const M=phaseMap(useSim),I={L1:0,L2:0,L3:0},kk=k==null?1:k;
  for(const c of circ){const ph=M[c.id],i=(useSim&&SIM.S&&SIM.S.c[c.id]?SIM.S.c[c.id].I:calc(c).Ib)*kk;if(ph==='3F')for(const p of PH)I[p]+=i;else if(PH.includes(ph))I[ph]+=i}return phaseCalc(I)}
 // correnti di cortocircuito: massime all'origine (per il potere di interruzione), minime a fondo linea (per la protezione su tutta la lunghezza)
-function scCurrents(c){const r=calc(c),C=scfg(),U=400,u0=C.rete.u0,L=r.L||0,S=r.S||1.5,tri=c.sys==='3F',ik1=SCx().ik*1000,ik3=ik3Of()*1000,Zq=1.05*U/(Math.sqrt(3)*ik3),Rl=C.rete.kt*.0178*L/S,Xl=.08e-3*L,Zl=Math.hypot(Rl,Xl);
- const Ik3end=tri?C.rete.c*U/(Math.sqrt(3)*(Zq+Zl)):0,Ik2end=tri?Ik3end*Math.sqrt(3)/2:0,Ik1end=C.rete.c*u0/(u0/ik1+2*Rl),max=tri?ik3:ik1,min=tri?Math.min(Ik2end,Ik1end):Ik1end;
+function scCurrents(c){const r=calc(c),C=scfg(),U=400,u0=C.rete.u0,L=r.L||0,S=r.S||1.5,tri=c.sys==='3F',ik1=ikQE1min()*1000,ik3=ik3QE()*1000,ik1max=ikQE1()*1000,Zq=1.05*U/(Math.sqrt(3)*ik3),Rl=C.rete.kt*.0178*L/S,Xl=.08e-3*L,Zl=Math.hypot(Rl,Xl);
+ const Ik3end=tri?C.rete.c*U/(Math.sqrt(3)*(Zq+Zl)):0,Ik2end=tri?Ik3end*Math.sqrt(3)/2:0,Ik1end=C.rete.c*u0/(u0/ik1+2*Rl),max=tri?ik3:ik1max,min=tri?Math.min(Ik2end,Ik1end):Ik1end;
  return{tri,Ik1o:ik1,Ik3o:tri?ik3:0,max,Ik3end,Ik2end,Ik1end,min,Zq,Zl,Im:r.In?magBand(c)[1]*r.In:0}}
 const magBand=c=>{const d=devOf(c),cv=c.curve||'C';return(d&&d.bands&&d.bands[cv])||scfg().prot[cv]||[5,10]};
 function fasiModal(){const M=phaseMap(false),PL=phaseLoads(false,kcOf()),T=supplyTri(),rows=circ.map(c=>({c,r:calc(c),ph:M[c.id],s:scCurrents(c)}));

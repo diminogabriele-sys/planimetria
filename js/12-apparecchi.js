@@ -7,7 +7,7 @@ const libOf=()=>({dev:[],sel:[],asg:{c:{}},...(proj.lib||{})}),devAll=()=>[...DE
 const devById=id=>devAll().find(d=>d.id===id),devDefault=()=>[...DEVDEF].sort((a,b)=>a.icn-b.icn).find(d=>d.icn>=pdi)||DEVDEF[DEVDEF.length-1];
 // serie automatica: la più piccola con potere di interruzione ≥ Icc massima nel punto e ≥ quello impostato nei calcoli
 const devAuto=kA=>[...DEVDEF].sort((a,b)=>a.icn-b.icn).find(d=>d.icn>=Math.max(pdi,kA))||DEVDEF[DEVDEF.length-1];
-const devOf=c=>devById(libOf().asg.c[c.id])||devAuto(c.sys==='3F'?ik3Of():+SCx().ik||6),devGen=()=>devById(libOf().asg.gen)||devAuto(circ.some(c=>c.sys==='3F')?ik3Of():+SCx().ik||6);
+const devOf=c=>devById(libOf().asg.c[c.id])||devAuto(c.sys==='3F'?ik3QE():ikQE1()),devGen=()=>devById(libOf().asg.gen)||devAuto(circ.some(c=>c.sys==='3F')?ik3QE():ikQE1());
 const devName=d=>[d.costr,d.serie||d.n].filter(Boolean).join(' ')+(d.costr||d.serie?'':'');
 function saveLib(L){proj.lib=L;saveMeta();lastImp='';if(SIM.on&&SIM.K){SIM.K.c=new Map(circ.map(c=>[c.id,calc(c)]));SIM.K.G=genInfo();SIM.K.T=totals()}}
 // energia specifica passante I²t a una data corrente di cortocircuito

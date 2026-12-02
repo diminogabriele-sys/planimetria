@@ -28,20 +28,26 @@ function calc(c){const E=els.filter(e=>e.k==='el'&&e.c===c.id),Pi=E.reduce((a,e)
  const bad=[...new Set(M.filter(x=>!x.m).map(x=>`${short(x.ct)} in ${VIE[x.v].n.toLowerCase()}`))],G=M.filter(x=>x.m);
  const IZ=si=>G.length?Math.min(...G.map(x=>izAt(x.ct,sys,si,x.m,x.nc))):0;
  const sock=E.some(e=>/^p(16|sk|usb|ip|de|tr|ce|ce1)$/.test(e.t)),In=STD.find(x=>x>=Ib&&x>=(sock?16:10))||null,minS=dc?4:(sock||Pi>2000?2.5:1.5);
- let si=c.S?SEC.indexOf(+c.S):SEC.findIndex((s,i)=>s>=minS&&In&&IZ(i)>=In);if(si<0)si=SEC.length-1;const S=SEC[si],Iz=IZ(si);
- const xl=M.some(x=>x.C.ins!=='pvc'&&x.C.ins!=='rub'),rho=xl?.023:.0225,Ld=cableLen(c.id)/100,FL=farLen(c),Lf=FL?FL.L:0,L=+c.L||Lf||Ld,sin=Math.sqrt(Math.max(0,1-cos*cos)),dV=L&&Ib?((tri?Math.sqrt(3):2)*L*Ib*(rho/S*cos+.00008*sin))/V*100:null;
+ let si=c.S?SEC.indexOf(+c.S):SEC.findIndex((s,i)=>s>=minS&&In&&IZ(i)>=In);if(si<0)si=SEC.length-1;
+ const xl=M.some(x=>x.C.ins!=='pvc'&&x.C.ins!=='rub'),rho=xl?.023:.0225,Ld=cableLen(c.id)/100,FL=farLen(c),Lf=FL?FL.L:0,L=+c.L||Lf||Ld,Leq=+c.L?L:(FL&&FL.Leq?FL.Leq:L),sin=Math.sqrt(Math.max(0,1-cos*cos)),dVm=dc?0:dVmont();
+ const sc={sys:'TT',ik:6,ra:30,...(proj.sc||{})},U0=230,ik=ikQE1(),ikM=tri&&!dc?ik3QE():ik,dv=devOf(c),Zs0=U0/(ikQE1min()*1000),Kc=Math.min(...M.map(x=>x.C.ins==='pvc'?115:x.C.ins==='rub'?141:143)),Im=In?In*+magBand(c)[1]:0,i2t=In?devI2t(dv,In,c.curve||'C',ikM*1000).v:0;
+ const dVof=S=>Leq&&Ib?((tri?Math.sqrt(3):2)*Leq*Ib*(rho/S*cos+.00008*sin))/V*100:null,IcmOf=S=>!dc&&L?U0*.95/(Zs0+1.5*.0178*2*L/S):null;
+ // sezione automatica: la più piccola che rispetta anche ΔV ≤ 4 %, I²t ≤ K²S² e Icc a fondo linea ≥ soglia magnetica
+ let upWhy='';if(!c.S&&In){const si0=si;for(;si<SEC.length-1;si++){const S=SEC[si],d=dVof(S),ic=IcmOf(S),w=[];if(d!=null&&d+dVm>4)w.push('caduta di tensione');if(!dc&&i2t>(Kc*S)**2)w.push('energia passante');if(ic&&ic<Im)w.push('lunghezza protetta');if(!w.length)break;if(si===si0)upWhy=w.join(' e ')}if(si===si0)upWhy=''}
+ const S=SEC[si],Iz=IZ(si),dVc=dVof(S),dV=dVc==null?null:dVc+dVm;
  const meth=[...new Set(G.map(x=>x.m))].join(' · ')||'—',ncMax=Math.max(1,...G.map(x=>x.nc)),k=G.length?Math.min(...G.map(x=>k1(x.C.ins==='pvc'||x.C.ins==='rub'?'p':'x',x.m)*k2(x.m,x.nc))):1;
  const dAuto=dc?'none':E.some(e=>['pdc','spl','vmc','mot'].includes(e.t))?'F30':'A30',diff=c.diff&&c.diff!=='auto'?c.diff:dAuto,dtxt=diff==='none'?'—':DIFF.find(x=>x[0]===diff)[1];
  const poles=dc?'2P':tri?'4P':'1P+N',prot=In?(dc?`Sezionatore ${poles} + fusibili gPV ${In} A`:`${diff!=='none'?'MTD':'MT'} ${poles} ${c.curve||'C'}${In} · ${fs(devOf(c).icn)} kA`):'—';
  const iss=[];if(bad.length)iss.push(`${bad.join(', ')}: non ammesso, serve un multipolare`);if(!In)iss.push('corrente oltre 125 A');else if(In>Iz)iss.push('In > Iz: aumenta la sezione');
- if(dV!=null&&dV>4)iss.push('ΔV oltre 4%');if(M.some(x=>x.C.ins==='dc')&&!dc)iss.push('H1Z2Z2-K solo lato continua');if(dc&&M.some(x=>x.C.ins!=='dc'))iss.push('lato continua: usa H1Z2Z2-K');
- const sc={sys:'TT',ik:6,ra:30,...(proj.sc||{})},U0=230,ik=+sc.ik||6,ikM=tri&&!dc?ik3Of():ik,dv=devOf(c),Zs0=U0/(ik*1000),Kc=Math.min(...M.map(x=>x.C.ins==='pvc'?115:x.C.ins==='rub'?141:143)),Im=In?In*+magBand(c)[1]:0;
- const Icm=!dc&&L?U0*.95/(Zs0+1.5*.0178*2*L/S):null,i2t=In?devI2t(dv,In,c.curve||'C',ikM*1000).v:0,k2s2=(Kc*S)**2,okPdi=dc||ikM<=dv.icn,okI2t=dc||!In||i2t<=k2s2,okMag=!Icm||Icm>=Im,idn=diff.endsWith('300')?.3:.03;
+ if(dV!=null&&dV>4)iss.push(dVm>0?`ΔV oltre 4% (montante ${fs(nf(dVm,2))}% + circuito ${fs(nf(dVc,2))}%)`:'ΔV oltre 4%');if(M.some(x=>x.C.ins==='dc')&&!dc)iss.push('H1Z2Z2-K solo lato continua');if(dc&&M.some(x=>x.C.ins!=='dc'))iss.push('lato continua: usa H1Z2Z2-K');
+ const Icm=IcmOf(S),k2s2=(Kc*S)**2,okPdi=dc||ikM<=dv.icn,okI2t=dc||!In||i2t<=k2s2,okMag=!Icm||Icm>=Im,idn=diff.endsWith('300')?.3:.03;
  const okInd=dc?true:sc.sys==='TT'?(diff!=='none'&&(+sc.ra||0)*idn<=50):(diff!=='none'||okMag);
  const lig=E.some(e=>(ELT[e.t]||{}).g==='Illuminazione'),need30=!dc&&((sock&&In&&In<=32)||(lig&&envOf()==='res')),has30=diff!=='none'&&!/300|500/.test(diff);if(need30&&!has30)iss.push(sock?'prese fino a 32 A: serve differenziale da 30 mA (CEI 64-8 art. 411.3.3)':'illuminazione in abitazione: serve differenziale da 30 mA (CEI 64-8 art. 411.3.4)');
+ if(!dc&&Icm&&Icm<Im&&sc.sys==='TT')iss.push('Icc a fondo linea sotto la soglia magnetica: verificare I²t con la corrente minima o accorciare la linea');
  if(!dc){if(!okPdi)iss.push(`PdI ${fs(dv.icn)} kA < Icc ${fs(nf(ikM,1))} kA`);if(!okI2t)iss.push('I²t > K²S²: aumenta la sezione');if(!okInd)iss.push(sc.sys==='TT'?(diff==='none'?'TT senza differenziale: contatti indiretti non protetti':'Ra·Idn > 50 V'):'Icc a fondo linea < Im: contatti indiretti non verificati')}
  const formOf=ct=>CAVI[ct].mc?`${tri?'5G':'3G'}${fs(S)}`:`${dc?2:tri?5:3}×1×${fs(S)}`,cts=[...new Set(M.map(x=>x.ct))],form=formOf(cts[0]),cable=cts.map(ct=>short(ct)+' '+formOf(ct)).join(' + ');
- return{n:E.length,Lf,FL,ik,ikM,dev:dv,Icm,i2t,k2s2,Kc,Im,okPdi,okI2t,okMag,okInd,idn,sc,Pi,Pc,V,Ib,In,S,si,Iz,k,L,Ld,dV,iss,form,formOf,cts,cable,meth,ncMax,prot,diff,dtxt,dAuto,lines:lines.length}}
+ const Lmax=!dc&&Im?Math.max(0,(U0*.95/Im-Zs0)*S/(1.5*.0178*2)):null,Spe=S<=16?S:S<=35?16:S/2;
+ return{n:E.length,Lf,FL,Leq,dVc,dVm,Lmax,Spe,upWhy,ik,ikM,dev:dv,Icm,i2t,k2s2,Kc,Im,okPdi,okI2t,okMag,okInd,idn,sc,Pi,Pc,V,Ib,In,S,si,Iz,k,L,Ld,dV,iss,form,formOf,cts,cable,meth,ncMax,prot,diff,dtxt,dAuto,lines:lines.length}}
 const LM={lsf:1000,lap:1500,lpl:3600,llin:4400,lstg:4000,lstr:1500,lfa:800,lpro:5000,lex:1600};
 const REQ=[[/open space|ufficio|direzione|studio|riunion|postazion|laboratorio|aula/i,500,'uffici, scrittura e lettura'],[/reception|accoglienza/i,300,'reception'],[/ingresso|corridoio|disimpegno|passaggio|scale/i,100,'zone di passaggio'],
  [/bagno|wc|antibagno|spogliatoio|docce/i,200,'servizi igienici'],[/archivio|magazzino|ripostiglio|deposito/i,200,'archivi e depositi'],[/locale tecnico|server|cabina|quadri/i,200,'locali tecnici'],[/break|ristoro|mensa|caffè|attesa/i,200,'zone di sosta e ristoro']];
@@ -63,12 +69,12 @@ function farLen(c){const lines=els.filter(e=>e.k==='cable'&&e.c===c.id);if(!line
  const qe=els.find(e=>e.k==='el'&&e.t==='qe')||els.find(e=>e.k==='el'&&e.t==='qz');let src=null;
  if(qe){const b=attach([qe.x,qe.y],qe.fl||1,null);if(b)src={k:split(b),d:b.d}}if(!src)src={k:node(lines[0].fl||1,...lines[0].pts[0]),d:0};
  const dist=new Map([[src.k,src.d]]),done=new Set();for(;;){let u=null,du=Infinity;for(const[k,v]of dist)if(!done.has(k)&&v<du){u=k;du=v}if(u==null)break;done.add(u);for(const[v,w]of adj.get(u)){const nd=du+w;if(nd<(dist.get(v)??Infinity))dist.set(v,nd)}}
- let far=0,who=null,miss=0;for(const e of els.filter(e=>e.k==='el'&&e.c===c.id)){const fl=e.fl||1,b=attach([e.x,e.y],fl,null);if(!b||b.d>400){miss++;continue}
+ let far=0,who=null,miss=0,sP=0,sPL=0;for(const e of els.filter(e=>e.k==='el'&&e.c===c.id)){const fl=e.fl||1,b=attach([e.x,e.y],fl,null);if(!b||b.d>400){miss++;continue}
   const da=dist.get(b.s.a),db=dist.get(b.s.b);if(da==null&&db==null){miss++;continue}
   const along=Math.min(da==null?Infinity:da+Math.hypot(b.q[0]-b.s.A[0],b.q[1]-b.s.A[1]),db==null?Infinity:db+Math.hypot(b.q[0]-b.s.B[0],b.q[1]-b.s.B[1]));
   const hc=(floors.find(f=>f.id===fl)||{}).hc||270,h=e.hm===''||e.hm==null?hc:+e.hm,via=b.s.l.via||'tt',drop=via==='cf'?Math.max(0,hc-h):['tt','tv','ca'].includes(via)?Math.abs(h-30):h,tot=along+b.d+drop;
-  if(tot>far){far=tot;who=e}}
- return{L:far/100,who,miss}}
+  if(tot>far){far=tot;who=e}sP+=+e.P||0;sPL+=(+e.P||0)*tot}
+ return{L:far/100,who,miss,Leq:!miss&&sP>0?sPL/sP/100:null}}
 function tubeChk(l){const c=cById(l.c),V=VIE[l.via]||VIE.tt;if(!c||!V.tube)return null;const r=calc(c),ct=lineCt(l,c),C=CAVI[ct],tri=c.sys==='3F',dc=c.sys==='DC',nc=+l.nc||1;let n,d;
  if(C.mc){n=nc;d=ODM[tri?5:3][r.si]*(ct==='H07RNF'?1.15:1)}else{n=nc*(dc?2:tri?5:3);d=(ODU[ct]||ODU.FS17)[r.si]}
  const F=n<=12?BF[n]:Math.sqrt(n)*1.2,need=1.3*F*d,sug=+(Object.keys(TUBI).find(x=>TUBI[x]>=need&&(l.via!=='in'||+x>=63))||160),dia=+l.dia||sug;return{n,need,sug,dia,ok:TUBI[dia]>=need}}

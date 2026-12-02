@@ -63,7 +63,7 @@ function cfgModal(sec){const C=scfg(),o={day:SIM.day||'fer',season:SIM.season||'
   if(t.id==='cf-ex'){await saveFile(slug()+'-configurazione-simulazione.json',JSON.stringify({app:'planimetria-sim',simcfg:proj.simcfg||{}},null,1),'text');return}
   if(t.id==='cf-rs'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Conferma: ripristina tutto';return}proj.simcfg={};saveMeta();if(SIM.on){SIM.K.cfg=scfg();SIM.K.lay=null}cfgModal();toast('Valori predefiniti ripristinati')}}}
 // ——— modelli di guasto ———
-function loopZ(c){const r=sc(c),C=CF(),m=C.meas.c[c.id]||{},ik=SCx().ik*1000,Z0=C.rete.u0/ik,Zl=C.rete.kt*.0178*2*(r.L||0)/(r.S||1.5);return{Z0,Zl,Zs:+m.zs>0?+m.zs:Z0+Zl,meas:+m.zs>0}}
+function loopZ(c){const r=sc(c),C=CF(),m=C.meas.c[c.id]||{},ik=ikQE1min()*1000,Z0=C.rete.u0/ik,Zl=C.rete.kt*.0178*2*(r.L||0)/(r.S||1.5);return{Z0,Zl,Zs:+m.zs>0?+m.zs:Z0+Zl,meas:+m.zs>0}}
 const raVal=()=>{const C=CF();return+C.meas.ra>0?+C.meas.ra:(+SCx().ra||30)};
 const tSafe=U=>{const T=[[50,5],[75,.6],[90,.45],[120,.34],[150,.27],[220,.17],[280,.12],[350,.08],[500,.04]];if(U<=50)return Infinity;for(let i=1;i<T.length;i++)if(U<=T[i][0]){const[a,ta]=T[i-1],[b,tb]=T[i];return ta+(tb-ta)*(U-a)/(b-a)}return .04};
 const idnOf=d=>d==='none'?0:/500/.test(d)?.5:/300/.test(d)?.3:.03;

@@ -8,7 +8,7 @@ async function runTests(){const out=[],t0=performance.now(),near=(a,b,tol)=>Math
   T('Cavi','Portata HEPR 4 mm² in aria (C), 3 conduttori carichi = 40 A',()=>{const v=izAt('FG16OR16','3F',2,'C',1);return{ok:near(v,40,.01),got:nf(v,2)+' A',exp:'40 A'}});
   T('Cavi','Fattore di raggruppamento: 3 circuiti nello stesso tubo = 0,70',()=>{const v=k2('B1',3);return{ok:near(v,.7,1e-9),got:fs(v),exp:'0,7'}});
   T('Cavi','Fattore di temperatura PVC a 40 °C = 0,87',()=>{tamb=40;const v=k1('p','B1');tamb=30;return{ok:near(v,.87,1e-9),got:fs(v),exp:'0,87'}});
-  T('Cavi','Caduta di tensione uguale alla formula 2·L·Ib·(ρ/S·cosφ + x·sinφ)/U',()=>{const c=cById(2),r=calc(c),cos=+c.cos,sin=Math.sqrt(1-cos*cos),rho=.023,v=2*r.L*r.Ib*(rho/r.S*cos+.00008*sin)/230*100;return{ok:near(r.dV,v,1e-9),got:nf(r.dV,4)+' %',exp:nf(v,4)+' %'}});
+  T('Cavi','Caduta di tensione con carichi distribuiti: 2·Leq·Ib·(ρ/S·cosφ + x·sinφ)/U',()=>{const c=cById(2),r=calc(c),cos=+c.cos,sin=Math.sqrt(1-cos*cos),rho=.023,v=2*r.Leq*r.Ib*(rho/r.S*cos+.00008*sin)/230*100;return{ok:near(r.dV,v,1e-9),got:nf(r.dV,4)+' %',exp:nf(v,4)+' %'}});
   T('Cavi','Coordinamento Ib ≤ In ≤ Iz su tutti i circuiti del campione',()=>{const bad=circ.filter(c=>{const r=calc(c);return!(r.Ib<=r.In&&r.In<=r.Iz+1e-9)});return{ok:!bad.length,got:bad.length?bad.map(c=>c.n).join(', '):'tutti verificati',exp:'nessuna eccezione'}});
   // —— protezioni
   T('Protezioni','Curva C: nessun intervento a 1,13 × In',()=>{const v=ttrip(1.13,'C');return{ok:v===Infinity,got:fmtT(v),exp:'mai'}});
@@ -58,6 +58,10 @@ async function runTests(){const out=[],t0=performance.now(),near=(a,b,tol)=>Math
   T('Norme','Livello 1, camera 14 m²: 5 prese, 1 punto luce, 1 TV (CEI 64-8 cap. 37)',()=>{const r={k:'room',name:'Camera',fl:1,x:0,y:0,w:400,h:350};const q=livReq(r,0);return{ok:q.p===5&&q.l===1&&q.tv===1,got:`${q.p}/${q.l}/${q.tv}`,exp:'5/1/1'}});
   T('Norme','Livello 3, soggiorno 24 m²: 10 prese, 4 punti luce',()=>{const r={k:'room',name:'Soggiorno',fl:1,x:0,y:0,w:600,h:400};const q=livReq(r,2);return{ok:q.p===10&&q.l===4,got:`${q.p}/${q.l}`,exp:'10/4'}});
   T('Norme','Prese ≤ 32 A senza differenziale 30 mA: segnalato',()=>{const c=circ.find(c=>els.some(e=>e.k==='el'&&e.c===c.id&&/^p(16|sk|usb)$/.test(e.t)));const d=c.diff;c.diff='none';const r=calc(c);c.diff=d;return{ok:r.iss.some(x=>/30 mA/.test(x)),got:r.iss.find(x=>/30 mA/.test(x))?'segnalato':'non segnalato',exp:'segnalato'}});
+  T('Cavi','Lunghezza equivalente dei carichi distribuiti ≤ lunghezza fino al più lontano',()=>{const r=calc(cById(1));return{ok:r.Leq>0&&r.Leq<=r.L+1e-9,got:`${nf(r.Leq,1)} m su ${nf(r.L,1)} m`,exp:'Leq ≤ L'}});
+  T('Cortocircuito','Montante 20 m 6 mm² riduce Icc al quadro: 6 kA → circa 3,8 kA',()=>{proj.sc={...SCx(),lm:20,sm:6};const v=ikQE1(),e=230/(230/6000+2*.0178*20/6)/1000;proj.sc={...SCx(),lm:'',sm:''};return{ok:near(v,e,1e-9)&&v<6,got:fs(nf(v,2))+' kA',exp:fs(nf(e,2))+' kA'}});
+  T('Cavi','Caduta di tensione totale = montante + circuito',()=>{proj.sc={...SCx(),lm:20,sm:6};const r=calc(cById(2)),ok=near(r.dV,r.dVc+r.dVm,1e-12)&&r.dVm>0;proj.sc={...SCx(),lm:'',sm:''};return{ok,got:`${nf(r.dVm,2)} + ${nf(r.dVc,2)} %`,exp:'somma'}});
+  T('Cavi','Linea lunga: la sezione cresce finché ΔV ≤ 4 % e la linea è protetta',()=>{const c=cById(2),L0=c.L;c.L=60;const r=calc(c);c.L=L0;const ok=r.dV<=4&&(!r.Icm||r.Icm>=r.Im)&&r.S>2.5;return{ok,got:`${fs(r.S)} mm² · ΔV ${nf(r.dV,2)} % · ${r.upWhy||'—'}`,exp:'S > 2,5 mm², ΔV ≤ 4 %'}});
  }finally{restore(keep.s);proj=JSON.parse(keep.p);curF=keep.curF;pdi=keep.pdi;tamb=keep.tamb;MF=keep.MF;sel=keep.sel;SIM.net=null;lastImp=lastIt='';render()}
  return{out,ms:performance.now()-t0}}
 async function testModal(){modal('<h2>Test automatici</h2><p class="muted">Esecuzione in corso…</p>');const R=await runTests(),ok=R.out.filter(x=>x.ok).length,grp=[...new Set(R.out.map(x=>x.grp))];
