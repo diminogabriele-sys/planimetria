@@ -121,7 +121,7 @@ kbd{font:600 12px Archivo,sans-serif;border:1px solid var(--line);border-bottom-
 .ctab input,.ctab select{min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:2px 6px;font-size:14px;width:100%}
 .ctab input.sm{width:64px}
 .ctab tfoot td{font-weight:700;border-bottom:0}
-.okc{color:var(--ok);font-weight:600}.koc{color:var(--acc);font-weight:600}
+.okc{color:var(--ok);font-weight:600}.koc{color:var(--acc);font-weight:600}.wnc{color:#b26a00;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
 .kpis div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpis span{font-size:12px;color:var(--mute)}
