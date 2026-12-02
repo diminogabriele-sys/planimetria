@@ -3,7 +3,7 @@
 **Progetta l'impianto elettrico e la rete dati direttamente sulla pianta dell'edificio.**
 Disegni una volta: Planimetria calcola cavi e protezioni, controlla le norme, simula l'impianto nel tempo e prepara i documenti da consegnare.
 
-Funziona nel browser: non si installa niente e non serve un account.
+Funziona nel browser, anche da **telefono e tablet**: non si installa niente e non serve un account.
 
 ![Impianto elettrico sulla pianta](docs/img/impianto-elettrico.jpg)
 
@@ -47,13 +47,19 @@ Tavole in scala (PDF, PNG, DXF), schema unifilare, fronte quadro, schema di rete
 
 ## Come iniziare
 
-1. **Apri l'app.** All'avvio trovi già un progetto di esempio, un ufficio completo, da esplorare.
+1. **Apri l'app**, dal computer o dal telefono. All'avvio trovi già un progetto di esempio, un ufficio completo, da esplorare.
 2. Usa le tre viste in alto: **Pianta**, **Impianto elettrico**, **Rete e IT**.
 3. Apri **Verifiche → Riepilogo delle verifiche** per vedere lo stato del progetto.
 4. Premi **▶ Simula** per vedere l'impianto in funzione.
 5. Da **File → Nuovo progetto** parti da un foglio vuoto o da un modello.
 
 Il menu **?** → *Come si usa* riassume i passi direttamente nell'app.
+
+### Dal telefono
+- Gli strumenti sono nella barra in basso; con due dita sposti e ingrandisci la pianta.
+- Il pulsante in basso a sinistra apre il pannello con proprietà, libreria e progetto; la ✕ lo richiude.
+- Durante la simulazione il pulsante ⋯ mostra le altre impostazioni.
+- Dal menu del browser puoi scegliere *Aggiungi a schermata Home* per aprirla come un'app.
 
 ### Usarla senza internet
 Scarica il repository (pulsante verde **Code → Download ZIP**), scompattalo e apri `index.html` con Chrome, Edge, Firefox o Safari.
