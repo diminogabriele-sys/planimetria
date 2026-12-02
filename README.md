@@ -3,6 +3,8 @@
 **Progetta l'impianto elettrico e la rete dati direttamente sulla pianta dell'edificio.**
 Disegni una volta: Planimetria calcola cavi e protezioni, controlla le norme, simula l'impianto nel tempo e prepara i documenti da consegnare.
 
+### 👉 [Prova l'app](https://diminogabriele-sys.github.io/planimetria/)
+
 Funziona nel browser, anche da **telefono e tablet**: non si installa niente e non serve un account.
 
 ![Impianto elettrico sulla pianta](docs/img/impianto-elettrico.jpg)
