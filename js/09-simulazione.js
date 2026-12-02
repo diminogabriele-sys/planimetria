@@ -62,11 +62,11 @@ function simStep(dt){const S=SIM.S,tm=SIM.t,T=sT(),G=sG(),on0=genOn(),C=CF(),I1=
  const ue=C.ups.whva*C.ups.eta/100*C.ups.dod/100;
  for(const r of rackEls()){const u=S.ups[r.id]||(S.ups[r.id]={soc:1,onb:false}),pc=rackCirc(r),pw=go&&(!pc||S.c[pc]&&!S.c[pc].trip&&!S.c[pc].man),va=inRack(r).filter(e=>e.t==='upsr'&&!SIM.off.has(e.id)).reduce((a,e)=>a+(+e.va||0),0),Pr=rackLoad(r);
   if(pw){if(u.onb||u.dead)lg(`${r.lbl||'Rack'}: torna la rete, UPS in ricarica`,'ok');u.onb=false;u.dead=false;u.soc=Math.min(1,u.soc+dt/14400)}
-  else if(va&&u.soc>0){if(!u.onb){u.onb=true;lg(`${r.lbl||'Rack'}: manca alimentazione, l'UPS (${va} VA) passa a batteria · autonomia stimata ${Math.round(va*ue/Math.max(1,Pr)*60*u.soc)} min`,'av')}u.soc=Math.max(0,u.soc-Pr*dt/3600/(va*ue));if(u.soc<=0){u.dead=true;lg(`${r.lbl||'Rack'}: batterie UPS esaurite, apparati spenti: rete ferma`,'ko')}}
+  else if(va&&u.soc>0){if(!u.onb){u.onb=true;lg(`${r.lbl||'Rack'}: manca alimentazione, l'UPS (${va} VA) passa a batteria · autonomia stimata ${Math.round(upsMin(va,Pr)*u.soc)} min`,'av')}u.soc=Math.max(0,u.soc-dt/Math.max(1,upsMin(va,Math.max(1,Pr))*60));if(u.soc<=0){u.dead=true;lg(`${r.lbl||'Rack'}: batterie UPS esaurite, apparati spenti: rete ferma`,'ko')}}
   else if(!u.dead){u.dead=true;u.onb=false;lg(`${r.lbl||'Rack'}: senza alimentazione${va?'':' e senza UPS'}: switch, firewall e server spenti`,'ko')}}
  S.hist+=dt;if(S.hist>=300||!S.H.length){S.hist=0;S.H.push({t:tm,P:Pl,pv,g:net,c:circ.map(c=>S.c[c.id]?S.c[c.id].I:0)})}}
 function rackCirc(r){const n=netGet();if(!n.rc.has(r.id))n.rc.set(r.id,sockCirc(r,500,true));return n.rc.get(r.id)}
-function rackLoad(r){const D=inRack(r).filter(e=>!SIM.off.has(e.id)),sw=D.some(d=>ITT[d.t].ports),poe=sw?els.filter(e=>e.k==='it'&&+e.poe>0&&!SIM.off.has(e.id)).reduce((a,e)=>a+ +e.poe,0)/Math.max(1,rackEls().filter(x=>inRack(x).some(d=>ITT[d.t].ports)).length):0;return D.reduce((a,e)=>a+(+e.P||0),0)+poe}
+function rackLoad(r){const D=inRack(r).filter(e=>!SIM.off.has(e.id)),PB=poeBySwitch(),poe=D.filter(d=>ITT[d.t].ports).reduce((a,sw)=>a+(PB.M.get(sw.id)||0),0);return D.reduce((a,e)=>a+(+e.P||0),0)+poe}
 function rackUp(r){if(!SIM.S)return true;const u=SIM.S.ups[r.id];return!u||!u.dead}
 function simJump(to){to=Math.max(0,Math.min(1440,to));if(to<SIM.t){const k={};for(const c of circ){const s=SIM.S.c[c.id];if(s)k[c.id]={man:s.man,extra:s.extra,fault:s.fault}}const off=SIM.off,down=SIM.down,isp=SIM.isp;simReset(k);SIM.off=off;SIM.down=down;SIM.isp=isp;SIM.t=0}
  while(SIM.t<to){const st=Math.min(60,(to-SIM.t)*60);SIM.t+=st/60;simStep(st)}SIM.dirty=1}

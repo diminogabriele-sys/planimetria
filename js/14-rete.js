@@ -131,3 +131,13 @@ function nschSvg(pk){const n=netGet(),L=nschLay(),P=L.P,T=(x,y,t,z=11,wt=600,col
 function nPos(id){const n=netGet(),L=nschLay();if(L.P.has(id))return L.P.get(id);const N=n.N.get(id);if(!N)return null;if(N.kind==='outlet'){for(const a of N.adj){const v=a.a===id?a.b:a.a;if(n.N.get(v)?.kind==='rack')return L.P.get(v)}}if(N.kind==='rk')return L.P.get('R'+N.e.rk);return null}
 
 $('#itsum').addEventListener('click',e=>{if(e.target.id==='autoconn'){const r=autoConnect();toast(`Collegati ${r.att} punti · ${r.newL} nuove tratte · ${r.patch} cordoni${r.fail.length?' · senza rack: '+r.fail.join(', '):''}`)}if(e.target.id==='connchk')connModal()});
+// ——— lunghezze reali dei cavi dati: percorso orizzontale lungo la tratta + calate + scorte (ISO/IEC 11801, TIA-568)
+const VIAZ={cf:'hc',pa:'pa',ca:30,tt:30,pf:0,in:-60};
+function devH(e){const fl=(floors.find(f=>f.id===(e.fl||1))||{}),hc=fl.hc||270,T=ITT[e.t]||{};if(e.hm!==''&&e.hm!=null)return+e.hm;if(T.hm!=null)return T.hm;if(T.cap)return 150;return T.wall?30:hc}
+function linkRuns(l){const H=l.home?byId(l.home.id):null,fl=(floors.find(f=>f.id===(l.fl||1))||{}),hc=fl.hc||270,v=VIAZ[l.via||'cf'],z=v==='hc'?hc:v==='pa'?hc-30:v,out=[];
+ for(const a of l.at||[]){const e=byId(a.id);if(!e)continue;const geo=H?alongTo(l,[e.x,e.y],[H.x,H.y]):l.pts,h=plen(geo)/100,ve=Math.abs(z-devH(e))/100,vr=H?Math.abs(z-(isRack(H)?200:devH(H)))/100:0,sl=(isRack(H)?3:.5)+.3,PL=h+ve+vr+sl;out.push({a,e,h,ve,vr,sl,PL})}
+ return out}
+// PoE erogata da ciascuno switch, seguendo porte e cordoni; i dispositivi non attestati restano a parte
+function poeBySwitch(){const M=new Map(),un=[];for(const e of els)if(e.k==='it'&&+e.poe>0){const s=swPortOf(e);if(s){M.set(s.sw.id,(M.get(s.sw.id)||0)+ +e.poe)}else un.push(e)}return{M,un}}
+// autonomia UPS con curva di scarica tipica (Peukert): circa 5 min al carico nominale, cresce più che proporzionalmente a carico ridotto
+const upsMin=(va,P,n=0)=>va&&P>0?Math.min(600,5*Math.pow(1+n,1.15)*Math.pow(va*.9/P,1.35)):0;
