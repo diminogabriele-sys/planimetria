@@ -129,6 +129,7 @@ function build(s,C,withSel,M=mode){let o='';const by=k=>els.filter(e=>e.k===k&&o
   for(const e of by('el')){o+=symG(e,C,s);if(e.t==='mont'){o+=tagG(e,'↕ '+fName((e.fl||1)===curF?e.to:e.fl),C.ink,C,s);continue}if(lay.tag&&(e.c||e.lbl)){const c=cById(e.c);o+=tagG(e,[c?c.n:'',e.lbl||''].filter(Boolean).join(' · '),c?cCol(c.id):C.ink,C,s)}}}
  // rete e IT
  if(M==='it'&&lay.wifi&&withSel)o+=wifiG(s);
+ if(M==='it')o+=camFovG(s,!lay.cam)+statoG(s);if(M==='it'&&lay.sep)o+=sepG(s);
  if(M==='it'){if(lay.link)for(const l of by('link')){const m=MED[medOf(l)];o+=`<polyline points="${l.pts.map(q=>q.map(f1).join(',')).join(' ')}" style="fill:none;stroke:${m.col};stroke-width:${(l.n>1?2.6:1.8)/s};stroke-linejoin:round${m.d?`;stroke-dasharray:${m.d.split(' ').map(v=>v/s).join(' ')}`:''}"/>`;
    if(lay.tag&&l.n>1){const q=l.pts[l.pts.length-1];o+=tx(q[0]+6/s,q[1]+14/s,'×'+l.n,Math.max(5*symK,9/s),m.col,'',700)}}
   for(const e of by('it')){if(e.rk&&rackOf(e))continue;o+=symG(e,C,s);if(e.t==='mont'){o+=tagG(e,'↕ '+fName((e.fl||1)===curF?e.to:e.fl),'#1f6feb',C,s);continue}

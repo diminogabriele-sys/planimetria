@@ -25,6 +25,9 @@ Funziona nel browser, anche da **telefono e tablet**: non si installa niente e n
 - I cavi **si collegano da soli alle porte**, oppure scegli tu porta per porta.
 - Configuri VLAN, DHCP e regole del firewall. Il programma assegna gli indirizzi IP e trova i conflitti.
 - Mostra la copertura Wi-Fi stanza per stanza, il budget PoE e l'autonomia dell'UPS.
+- Calcola banda degli switch e linea Internet, archiviazione e distanze di identificazione delle telecamere (EN 62676-4), perdite in fibra, capacità e canali Wi-Fi, distanze dai cavi elettrici (EN 50174-2) e punti singoli di guasto.
+- Genera le **configurazioni pronte** per switch (Cisco, HPE Aruba) e firewall (FortiOS, MikroTik), il rapporto di collaudo, la relazione di rete e le richieste d'offerta per fornitore.
+- Catalogo di apparati reali, requisiti del cliente, rilievo dell'esistente, confronto tra varianti e registro delle modifiche.
 
 ![Rete e IT](docs/img/rete.jpg)
 
@@ -38,7 +41,7 @@ Come in Packet Tracer, puoi vedere l'impianto al lavoro:
 - i carichi cambiano durante la giornata, il fotovoltaico segue il sole, le protezioni intervengono quando devono;
 - puoi provocare un cortocircuito o un guasto a terra e vedere chi interviene e in quanto tempo;
 - gli strumenti virtuali (multimetro, pinza, prova differenziali, anello di guasto, terra, isolamento) misurano come in un collaudo;
-- sulla rete fai ping e traceroute e segui i pacchetti cavo per cavo.
+- sulla rete fai ping e traceroute, segui i pacchetti cavo per cavo, guarda la qualità delle telefonate quando la rete si satura e usa la riga di comando degli switch.
 
 ![Simulazione](docs/img/simulazione.jpg)
 

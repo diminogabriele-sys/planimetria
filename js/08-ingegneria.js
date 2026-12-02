@@ -209,12 +209,12 @@ function dicoBody(){const d={...(proj.dico||{})},W=WD,date=new Date().toLocaleDa
 // ——— copertura Wi-Fi ———
 let wifiC={k:'',g:null};const wifiCfg=()=>({band:'5',eirp:20,...(proj.wifi||{})});
 function segX(a,b,c,d){const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(r)<1e-9)return false;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>0&&t<1&&u>0&&u<1}
-function wallDb(w,b5){const v=w.g?3:w.t<=10?5:w.t<=20?10:15;return b5?v:v*.7}
+function wallDb(w,b5){if(w.mat&&WMAT[w.mat])return WMAT[w.mat][b5?1:2];const v=w.g?3:w.t<=10?5:w.t<=20?10:15;return b5?v:v*.7}
 function wifiGrid(fl=curF){const W=wifiCfg(),AP=els.filter(e=>e.k==='it'&&(e.t==='ap'||e.t==='apx')&&(e.fl||1)===fl),R=els.filter(e=>e.k==='room'&&(e.fl||1)===fl),Wl=els.filter(e=>e.k==='wall'&&(e.fl||1)===fl);
- const key=JSON.stringify([fl,W,AP.map(a=>[a.x,a.y]),Wl.map(w=>[w.x1,w.y1,w.x2,w.y2,w.t,w.g]),R.map(r=>rPoly(r))]);if(wifiC.k===key)return wifiC.g;
+ const key=JSON.stringify([fl,W,wifiOff(),AP.map(a=>[a.x,a.y]),Wl.map(w=>[w.x1,w.y1,w.x2,w.y2,w.t,w.g,w.mat]),R.map(r=>rPoly(r))]);if(wifiC.k===key)return wifiC.g;
  if(!R.length){wifiC={k:key,g:null};return null}const P=R.flatMap(rPoly),x0=Math.min(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),x1=Math.max(...P.map(p=>p[0])),y1=Math.max(...P.map(p=>p[1])),cs=Math.max(40,Math.ceil(Math.sqrt((x1-x0)*(y1-y0)/3500)/10)*10),b5=W.band==='5',pl0=b5?46.4:40;
  const C=[];for(let y=y0+cs/2;y<y1;y+=cs)for(let x=x0+cs/2;x<x1;x+=cs){const r=R.find(r=>inRoom({x,y},r));if(!r)continue;let best=-200,ap=null;
-  for(const a of AP){const d=Math.max(1,Math.hypot(x-a.x,y-a.y)/100);let L=pl0+20*Math.log10(d)+.3*d;for(const w of Wl)if(segX([a.x,a.y],[x,y],[w.x1,w.y1],[w.x2,w.y2]))L+=wallDb(w,b5);const v=W.eirp-L;if(v>best){best=v;ap=a}}
+  for(const a of AP){const d=Math.max(1,Math.hypot(x-a.x,y-a.y)/100);let L=pl0+20*Math.log10(d)+.3*d;for(const w of Wl)if(segX([a.x,a.y],[x,y],[w.x1,w.y1],[w.x2,w.y2]))L+=wallDb(w,b5);const v=W.eirp-L+wifiOff();if(v>best){best=v;ap=a}}
   C.push({x,y,v:best,r,ap})}
  wifiC={k:key,g:{cs,C,AP}};return wifiC.g}
 const rssiCol=v=>v>=-45?'#0b6b3a':v>=-55?'#1f9d55':v>=-62?'#6cc04a':v>=-67?'#b5d93b':v>=-72?'#f2c12e':v>=-80?'#ef7d22':'#d9392a';
