@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planimetria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<header>
+ <h1>Planimetria</h1>
+ <input id="pname" aria-label="Nome del progetto" placeholder="Nome del progetto">
+ <select id="floor" class="fsel" aria-label="Piano"></select>
+ <div id="modes" role="tablist" aria-label="Vista"></div>
+ <button class="b" id="undo" title="Annulla (Ctrl+Z)" aria-label="Annulla">↶</button>
+ <button class="b" id="redo" title="Ripeti (Ctrl+Shift+Z)" aria-label="Ripeti">↷</button>
+ <span class="sp"></span>
+ <div class="mwrap"><button class="b" id="mfile" aria-haspopup="true" aria-expanded="false">File ▾</button><div class="menu" id="menu-file" hidden>
+  <button id="new">Nuovo progetto…</button><label class="mi file">Apri file progetto (.json)<input type="file" id="openf" accept=".json,application/json"></label><button id="savef">Salva file progetto (.json) <kbd>Ctrl+S</kbd></button><button id="dxfb">Importa DXF dell'architetto…</button></div></div>
+ <div class="mwrap"><button class="b" id="mver" aria-haspopup="true" aria-expanded="false">Verifiche ▾</button><div class="menu" id="menu-ver" hidden></div></div>
+ <div class="mwrap"><button class="b" id="mcon" aria-haspopup="true" aria-expanded="false">Consegna ▾</button><div class="menu" id="menu-con" hidden></div></div>
+ <button class="b p" id="simb" title="Simula impianto e rete nel tempo">▶ Simula</button>
+ <div class="mwrap"><button class="b" id="maiuto" aria-haspopup="true" aria-expanded="false" aria-label="Aiuto">?</button><div class="menu mr" id="menu-aiuto" hidden></div></div>
+ <span class="legacy" hidden><button class="b" id="calcb">Calcoli</button><button class="b p" id="expb">Esporta tavola</button><button class="b" id="help">?</button></span>
+</header>
+<main>
+ <nav id="tools" aria-label="Strumenti"></nav>
+ <div id="wrap"><svg id="cv" xmlns="http://www.w3.org/2000/svg"><g id="world"><g id="gridg"></g><image id="bgi" preserveAspectRatio="none" display="none"/><g id="content"></g><g id="simg"></g></g></svg>
+  <div id="simbar" hidden aria-label="Comandi della simulazione"></div>
+  <div id="sch" hidden><svg id="schsvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema elettrico logico"></svg><div id="schtools" aria-label="Strumenti di misura e guasti"></div><div id="schtip" hidden role="status"></div></div>
+  <div id="hint"><span></span></div>
+  <div id="cabpop" class="pop" hidden role="dialog" aria-label="Scelta del cavo">
+   <div class="pophd"><h2 id="poptitle">Cavo</h2><button class="b" id="popx" aria-label="Chiudi" style="min-height:32px;padding:0 10px">×</button></div>
+   <div id="pop-el"><p class="muted" style="margin:0 0 8px">Il cavo vale per le nuove linee (strumento L). Con <b>Automatico</b> lo sceglie lo strumento.</p><div id="ctlist" class="opts"></div>
+    <label class="f">Circuito<select id="actc"></select></label><label class="f">Via di posa<select id="actvia"></select></label><label class="f">Circuiti nella via<input type="number" id="actnc" min="1" max="20" value="1"></label>
+    <div class="row"><button class="b p" id="drawl">Disegna linea</button><button class="b" id="autoel">Automatico su tutte le linee</button></div></div>
+   <div id="pop-it"><p class="muted" style="margin:0 0 8px">Il cavo vale per i nuovi collegamenti (strumento K). Con <b>Automatico</b> lo sceglie lo strumento.</p><div id="mdlist" class="opts"></div>
+    <label class="f" id="actfo-l">Fibre per cavo<select id="actfo"><option>2</option><option selected>4</option><option>8</option><option>12</option><option>24</option><option>48</option></select></label>
+    <label class="f">Cavi per tratta<input type="number" id="actn" min="1" max="96" value="1"></label><label class="f">Classe CPR<select id="actcpr"></select></label><label class="f">Via di posa<select id="actvit"></select></label>
+    <div class="row"><button class="b p" id="drawk">Disegna collegamento</button><button class="b" id="autoit">Automatico su tutti i collegamenti</button></div></div>
+  </div>
+  <div id="layers" aria-label="Livelli"></div>
+  <div id="zoom"><button id="zo" aria-label="Riduci">−</button><span id="zl">100%</span><button id="zi" aria-label="Ingrandisci">+</button><button id="fit" aria-label="Adatta alla finestra" title="Adatta alla finestra">⤢</button></div>
+ </div>
+ <aside>
+  <div id="tabs" role="tablist"><button class="tab on" data-p="sel">Selezione</button><button class="tab" data-p="lib">Libreria</button><button class="tab" data-p="prj">Progetto</button><button class="tab" data-p="sim" id="tab-sim" hidden>Simula</button></div>
+  <div class="pane on" id="p-sel"><div class="sec" id="props"></div><div class="sec" id="sumbox"></div></div>
+  <div class="pane" id="p-lib">
+   <div id="lib-arch"><p class="muted" style="margin:0 0 10px">Scegli un pezzo, poi clicca sulla tavola. Misure modificabili dopo.</p><div id="cats" class="chips"></div><div id="pre" class="grid2"></div></div>
+   <div id="lib-el">
+    <div class="sec"><h2>Simboli elettrici</h2><p class="muted" style="margin:0 0 8px">Simboli unificati CEI/IEC 60617. Gli apparecchi a parete si agganciano al muro più vicino e si orientano da soli.</p>
+     <input class="q" id="elq" type="search" placeholder="Cerca simbolo, es. presa, emergenza, wallbox" aria-label="Cerca simbolo elettrico"><div id="elcats" class="chips"></div><div id="elpal" class="grid2"></div></div>
+    <div class="sec"><h2>Circuiti</h2><div id="clist"></div><div class="row"><button class="b" id="addc">+ Circuito</button><button class="b p" id="calcb2">Circuiti e calcoli</button></div></div>
+    <div class="sec" id="fvbox"></div>
+   </div>
+   <div id="lib-it">
+    <div class="sec"><h2>Apparati e punti rete</h2><p class="muted" style="margin:0 0 8px">Gli apparati da rack cliccati dentro un armadio vengono montati nel rack. Prese dati e dispositivi a parete si agganciano al muro.</p>
+     <input class="q" id="itq" type="search" placeholder="Cerca, es. switch, telecamera, patch" aria-label="Cerca apparato di rete"><div id="itcats" class="chips"></div><div id="itpal" class="grid2"></div></div>
+    <div class="sec"><h2>Verifiche rete</h2><div id="itsum"></div><div class="row"><button class="b p" id="calcb3">Rete e calcoli</button></div></div>
+   </div>
+   <div class="sec" id="symbox"><h2>Simboli sulla tavola</h2><label class="f">Dimensione<select id="symk"><option value="1.5">Piccola</option><option value="2">Media</option><option value="2.6">Grande</option></select></label></div>
+  </div>
+  <div class="pane" id="p-sim"></div>
+  <div class="pane" id="p-prj">
+   <div class="sec"><h2>Cartiglio</h2>
+    <label class="f">Nome progetto<input id="cj-name"></label>
+    <label class="f">Committente<input id="cj-cliente"></label><label class="f">Indirizzo<input id="cj-indirizzo"></label><label class="f">Tavola (vista)<input id="cj-tav"></label>
+    <label class="f">Progettista<input id="cj-progettista"></label><label class="f">Revisione<input id="cj-rev" placeholder="00"></label><label class="f">Nord (°)<input id="cj-north" type="number" step="15" placeholder="0"></label></div>
+   <div class="sec"><h2>Destinazione d'uso</h2><label class="f">Ambiente<select id="env"></select></label><p class="muted" style="margin:0">Guida la scelta automatica di cavi e classe CPR (CEI UNEL 35016).</p></div>
+   <div class="sec"><h2>Disegno</h2>
+    <label class="f">Griglia<select id="gr"><option value="5">5 cm</option><option value="10">10 cm</option><option value="25">25 cm</option><option value="50">50 cm</option></select></label>
+    <label class="f">Muro nuovo<select id="wt"><option value="8">8 cm (cartongesso)</option><option value="10">10 cm (tramezzo)</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm (perimetrale)</option><option value="40">40 cm (portante)</option></select></label>
+    <label class="f">Tipo muro<select id="wg"><option value="0">Muratura</option><option value="1">Parete vetrata</option></select></label>
+    <label class="f">Stanze<select id="ar"><option value="1">Crea da muri chiusi</option><option value="0">Solo manuali</option></select></label>
+    <label class="f">Strumento stanza<select id="rw"><option value="1">Con muri</option><option value="0">Solo pavimento</option></select></label></div>
+   <div class="sec"><h2>Ricalca da immagine</h2><div id="bgp"></div></div>
+  </div>
+ </aside>
+</main>
+<footer><span><span id="bar"></span>1 m</span><span class="num" id="pos">x 0,00 · y 0,00 m</span><span class="num" id="area"></span><span class="num" id="pwr"></span><span>Salvataggio automatico in questo browser.</span></footer>
+<datalist id="rn"><option>Open space</option><option>Ufficio</option><option>Sala riunioni</option><option>Direzione</option><option>Reception</option><option>Area break</option><option>Archivio</option><option>Locale tecnico</option><option>Sala server</option><option>Magazzino</option><option>Soggiorno</option><option>Cucina</option><option>Camera</option><option>Cameretta</option><option>Bagno</option><option>Antibagno</option><option>Disimpegno</option><option>Ingresso</option><option>Corridoio</option><option>Studio</option><option>Ripostiglio</option><option>Lavanderia</option><option>Balcone</option><option>Box</option></datalist>
+<div id="modal"><div id="box"></div></div><div id="toast"></div>
+<script src="js/00-base.js"></script>
+<script src="js/01-modelli.js"></script>
+<script src="js/02-disegno.js"></script>
+<script src="js/03-calcoli.js"></script>
+<script src="js/04-interfaccia.js"></script>
+<script src="js/05-calcoli-ui.js"></script>
+<script src="js/06-tavole.js"></script>
+<script src="js/07-documenti.js"></script>
+<script src="js/08-ingegneria.js"></script>
+<script src="js/09-simulazione.js"></script>
+<script src="js/10-simulazione-elettrica.js"></script>
+<script src="js/11-fasi.js"></script>
+<script src="js/12-apparecchi.js"></script>
+<script src="js/13-test.js"></script>
+<script src="js/14-rete.js"></script>
+<script src="js/15-porte.js"></script>
+<script src="js/16-documenti-rete.js"></script>
+<script src="js/17-ordine.js"></script>
+<script src="js/99-avvio.js"></script>
+</body></html>
