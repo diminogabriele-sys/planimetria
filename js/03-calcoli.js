@@ -19,8 +19,8 @@ function autoMed(l){const env=envOf(),L=plen(l.pts)/100+6,P=l.pts,near=q=>els.so
  return env==='res'?['c6','residenziale: Cat. 6 U/UTP, 1 Gbit/s']:['c6a','uffici e terziario: Cat. 6A U/FTP, 10 Gbit/s su tutto il link']}
 const autoCpr=()=>({res:'Eca',terz:'Cca',pub:'B2ca'})[envOf()],medOf=l=>l.med&&l.med!=='auto'&&MED[l.med]?l.med:autoMed(l)[0],cprOf=l=>l.cpr&&l.cpr!=='auto'?l.cpr:autoCpr(),cprName=k=>(CPR.find(x=>x[0]===k)||CPR[2])[1];
 function k1(ins,m){if(m==='D')return 1;const i=TAMB.indexOf(+tamb);return(ins==='x'?K1.x:K1.p)[i<0?1:i]}
-function k2(m,nc){const t=m==='E'?K2.E:m==='D'?K2.D:K2.B;return t[Math.min(Math.max(1,nc|0),9)-1]}
-function izAt(ct,sys,si,m,nc){const C=CAVI[ct]||CAVI.FS17;if(C.ins==='dc')return IZT.dc[si]*k1('x','C')*k2('C',nc);const ins=C.ins==='xlpe'?'x':'p';let v=IZT[ins][sys==='3F'?3:2][m][si];if(C.ins==='rub')v*=.9;return v*k1(ins,m)*k2(m,nc)}
+function k2(m,nc){const t=m==='E'?K2.E:m==='D'?K2.D:m==='C'?K2.C:K2.B;return t[Math.min(Math.max(1,nc|0),9)-1]}
+function izAt(ct,sys,si,m,nc){const C=CAVI[ct]||CAVI.FS17;if(C.ins==='dc')return IZT.dc[si]*(+tamb>60?k1('x','C'):1)*k2('C',nc);const ins=C.ins==='xlpe'?'x':'p';let v=IZT[ins][sys==='3F'?3:2][m][si];if(C.ins==='rub')v*=.9;return v*k1(ins,m)*k2(m,nc)}
 function calc(c){const E=els.filter(e=>e.k==='el'&&e.c===c.id),Pi=E.reduce((a,e)=>a+(+e.P||0),0),Pc=Pi*c.ku,sys=c.sys||'1F',tri=sys==='3F',dc=sys==='DC',V=dc?(+c.vdc||600):tri?400:230,cos=dc?1:+c.cos||.9,Ib=Pc/((tri?Math.sqrt(3):1)*V*cos);
  const lines=els.filter(e=>e.k==='cable'&&e.c===c.id);
  let M=lines.map(l=>{const ct=lineCt(l,c),C=CAVI[ct],v=VIE[l.via]||VIE.tt;return{ct,C,v:l.via||'tt',m:C.ins==='dc'?'C':v.m[C.mc?1:0],nc:+l.nc||1}});
@@ -35,9 +35,10 @@ function calc(c){const E=els.filter(e=>e.k==='el'&&e.c===c.id),Pi=E.reduce((a,e)
  const poles=dc?'2P':tri?'4P':'1P+N',prot=In?(dc?`Sezionatore ${poles} + fusibili gPV ${In} A`:`${diff!=='none'?'MTD':'MT'} ${poles} ${c.curve||'C'}${In} · ${fs(devOf(c).icn)} kA`):'—';
  const iss=[];if(bad.length)iss.push(`${bad.join(', ')}: non ammesso, serve un multipolare`);if(!In)iss.push('corrente oltre 125 A');else if(In>Iz)iss.push('In > Iz: aumenta la sezione');
  if(dV!=null&&dV>4)iss.push('ΔV oltre 4%');if(M.some(x=>x.C.ins==='dc')&&!dc)iss.push('H1Z2Z2-K solo lato continua');if(dc&&M.some(x=>x.C.ins!=='dc'))iss.push('lato continua: usa H1Z2Z2-K');
- const sc={sys:'TT',ik:6,ra:30,...(proj.sc||{})},U0=230,ik=+sc.ik||6,ikM=tri&&!dc?ik3Of():ik,dv=devOf(c),Zs0=U0/(ik*1000),Kc=Math.min(...M.map(x=>x.C.ins==='pvc'||x.C.ins==='rub'?115:143)),Im=In?In*+magBand(c)[1]:0;
+ const sc={sys:'TT',ik:6,ra:30,...(proj.sc||{})},U0=230,ik=+sc.ik||6,ikM=tri&&!dc?ik3Of():ik,dv=devOf(c),Zs0=U0/(ik*1000),Kc=Math.min(...M.map(x=>x.C.ins==='pvc'?115:x.C.ins==='rub'?141:143)),Im=In?In*+magBand(c)[1]:0;
  const Icm=!dc&&L?U0*.95/(Zs0+1.5*.0178*2*L/S):null,i2t=In?devI2t(dv,In,c.curve||'C',ikM*1000).v:0,k2s2=(Kc*S)**2,okPdi=dc||ikM<=dv.icn,okI2t=dc||!In||i2t<=k2s2,okMag=!Icm||Icm>=Im,idn=diff.endsWith('300')?.3:.03;
  const okInd=dc?true:sc.sys==='TT'?(diff!=='none'&&(+sc.ra||0)*idn<=50):(diff!=='none'||okMag);
+ const lig=E.some(e=>(ELT[e.t]||{}).g==='Illuminazione'),need30=!dc&&((sock&&In&&In<=32)||(lig&&envOf()==='res')),has30=diff!=='none'&&!/300|500/.test(diff);if(need30&&!has30)iss.push(sock?'prese fino a 32 A: serve differenziale da 30 mA (CEI 64-8 art. 411.3.3)':'illuminazione in abitazione: serve differenziale da 30 mA (CEI 64-8 art. 411.3.4)');
  if(!dc){if(!okPdi)iss.push(`PdI ${fs(dv.icn)} kA < Icc ${fs(nf(ikM,1))} kA`);if(!okI2t)iss.push('I²t > K²S²: aumenta la sezione');if(!okInd)iss.push(sc.sys==='TT'?(diff==='none'?'TT senza differenziale: contatti indiretti non protetti':'Ra·Idn > 50 V'):'Icc a fondo linea < Im: contatti indiretti non verificati')}
  const formOf=ct=>CAVI[ct].mc?`${tri?'5G':'3G'}${fs(S)}`:`${dc?2:tri?5:3}×1×${fs(S)}`,cts=[...new Set(M.map(x=>x.ct))],form=formOf(cts[0]),cable=cts.map(ct=>short(ct)+' '+formOf(ct)).join(' + ');
  return{n:E.length,Lf,FL,ik,ikM,dev:dv,Icm,i2t,k2s2,Kc,Im,okPdi,okI2t,okMag,okInd,idn,sc,Pi,Pc,V,Ib,In,S,si,Iz,k,L,Ld,dV,iss,form,formOf,cts,cable,meth,ncMax,prot,diff,dtxt,dAuto,lines:lines.length}}
@@ -72,7 +73,7 @@ function tubeChk(l){const c=cById(l.c),V=VIE[l.via]||VIE.tt;if(!c||!V.tube)retur
  if(C.mc){n=nc;d=ODM[tri?5:3][r.si]*(ct==='H07RNF'?1.15:1)}else{n=nc*(dc?2:tri?5:3);d=(ODU[ct]||ODU.FS17)[r.si]}
  const F=n<=12?BF[n]:Math.sqrt(n)*1.2,need=1.3*F*d,sug=+(Object.keys(TUBI).find(x=>TUBI[x]>=need&&(l.via!=='in'||+x>=63))||160),dia=+l.dia||sug;return{n,need,sug,dia,ok:TUBI[dia]>=need}}
 function totals(){let Pi=0,Pc=0;for(const c of circ){const r=calc(c);Pi+=r.Pi;Pc+=r.Pc}const E=els.filter(e=>e.k==='el'),fv=E.filter(e=>e.t==='fv');
- const Pk=Pc*kcOf();return{Pi,Pc,Pk,Ib1:Pk/(230*.9),Ib3:Pk/(Math.sqrt(3)*400*.9),pimp:PIMP.find(x=>x*1.1>=Pk/1000)||null,nfv:fv.length,kwp:fv.reduce((a,e)=>a+(+e.wp||0),0)/1000,kwi:E.filter(e=>e.t==='invf').reduce((a,e)=>a+(+e.kw||0),0),kwh:E.filter(e=>e.t==='bat').reduce((a,e)=>a+(+e.kwh||0),0)}}
+ const Pk=Pc*kcOf();return{Pi,Pc,Pk,Ib1:Pk/(230*.9),Ib3:Pk/(Math.sqrt(3)*400*.9),pimp:PIMP.find(x=>pdisp(x)>=Pk/1000)||null,nfv:fv.length,kwp:fv.reduce((a,e)=>a+(+e.wp||0),0)/1000,kwi:E.filter(e=>e.t==='invf').reduce((a,e)=>a+(+e.kw||0),0),kwh:E.filter(e=>e.t==='bat').reduce((a,e)=>a+(+e.kwh||0),0)}}
 let lastImp='';
 function impSummary(){const h=circ.map(c=>{const r=calc(c);return `<div class="li"><span class="dot" style="background:${cCol(c.id)};border:0"></span><b>${esc(c.n)}</b><span class="fx">${esc(c.name)}<small>${esc(r.cable)} · ${r.In?r.In+' A':'—'}</small></span><span class="num muted">${r.n} p. · ${nf(r.Pc/1000,2)} kW</span>${r.iss.length?'<span class="koc" title="'+esc(r.iss.join(', '))+'">!</span>':'<span class="okc" aria-label="verificato">✓</span>'}</div>`}).join('')||'<p class="muted">Nessun circuito.</p>';
  if(h!==lastImp){$('#clist').innerHTML=h;lastImp=h;const s=$('#actc');s.innerHTML=circ.map(c=>`<option value="${c.id}">${esc(c.n+' · '+c.name)}</option>`).join('');s.value=actC;if(!$('#cabpop').hidden)fillPop()}

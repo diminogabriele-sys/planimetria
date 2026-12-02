@@ -50,6 +50,14 @@ async function runTests(){const out=[],t0=performance.now(),near=(a,b,tol)=>Math
   T('Simulazione','Sovraccarico a 2 × In: intervento termico nei tempi della curva',()=>{simOn();SIM.t=200;const c=cById(3),r=calc(c),need=2*r.In*230*(+c.cos||.9),base=cP(c,SIM.t);SIM.S.c[3].extra=need-base;let s=0;while(!SIM.S.c[3].trip&&s<7200){simStep(1);s++}const exp=ttripC(2,c.curve||'C');simOff();return{ok:near(s,exp,Math.max(3,exp*.1)),got:fmtT(s),exp:fmtT(exp)}});
   T('Simulazione','Guasto a terra in TT con differenziale: intervento entro il tempo sopportabile',()=>{simOn();const F=faultCalc(cById(2),'terra');simOff();return{ok:F.diffTrip&&F.okT,got:`${fmtT(F.t)} con Ut ${Math.round(F.Ut)} V`,exp:`≤ ${fmtT(F.ts)}`}});
   T('Simulazione','Calibrazione: con k = 0,5 l\'energia si dimezza',()=>{const a=dayRun({day:'fer',season:'est',sky:'sun'},1).E,b=dayRun({day:'fer',season:'est',sky:'sun'},.5).E;return{ok:near(b/a,.5,.02),got:fs(nf(b/a,3)),exp:'0,500'}});
+  // —— verifiche normative aggiunte dopo il controllo di dicembre 2026
+  T('Norme','Potenza disponibile ARERA: 3 kW → 3,3 kW; 40 kW → 40 kW',()=>{const a=pdisp(3),b=pdisp(40);return{ok:near(a,3.3,1e-9)&&b===40,got:`${fs(nf(a,1))} · ${b}`,exp:'3,3 · 40'}});
+  T('Norme','Livelli di potenza ARERA: 3,5 kW contemporanei → 3,5 kW impegnati',()=>{const p=PIMP.find(x=>pdisp(x)>=3.5);return{ok:p===3.5,got:fs(p),exp:'3,5'}});
+  T('Norme','k2 in cavidotto interrato, 9 circuiti = 0,52 (IEC 60364-5-52 B.52.19)',()=>({ok:k2('D',9)===.52,got:fs(k2('D',9)),exp:'0,52'}));
+  T('Norme','k2 posa C a parete, 3 circuiti = 0,79 (B.52.17 riga 2)',()=>({ok:k2('C',3)===.79,got:fs(k2('C',3)),exp:'0,79'}));
+  T('Norme','Livello 1, camera 14 m²: 5 prese, 1 punto luce, 1 TV (CEI 64-8 cap. 37)',()=>{const r={k:'room',name:'Camera',fl:1,x:0,y:0,w:400,h:350};const q=livReq(r,0);return{ok:q.p===5&&q.l===1&&q.tv===1,got:`${q.p}/${q.l}/${q.tv}`,exp:'5/1/1'}});
+  T('Norme','Livello 3, soggiorno 24 m²: 10 prese, 4 punti luce',()=>{const r={k:'room',name:'Soggiorno',fl:1,x:0,y:0,w:600,h:400};const q=livReq(r,2);return{ok:q.p===10&&q.l===4,got:`${q.p}/${q.l}`,exp:'10/4'}});
+  T('Norme','Prese ≤ 32 A senza differenziale 30 mA: segnalato',()=>{const c=circ.find(c=>els.some(e=>e.k==='el'&&e.c===c.id&&/^p(16|sk|usb)$/.test(e.t)));const d=c.diff;c.diff='none';const r=calc(c);c.diff=d;return{ok:r.iss.some(x=>/30 mA/.test(x)),got:r.iss.find(x=>/30 mA/.test(x))?'segnalato':'non segnalato',exp:'segnalato'}});
  }finally{restore(keep.s);proj=JSON.parse(keep.p);curF=keep.curF;pdi=keep.pdi;tamb=keep.tamb;MF=keep.MF;sel=keep.sel;SIM.net=null;lastImp=lastIt='';render()}
  return{out,ms:performance.now()-t0}}
 async function testModal(){modal('<h2>Test automatici</h2><p class="muted">Esecuzione in corso…</p>');const R=await runTests(),ok=R.out.filter(x=>x.ok).length,grp=[...new Set(R.out.map(x=>x.grp))];

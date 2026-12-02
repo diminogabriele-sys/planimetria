@@ -1,7 +1,9 @@
 // Planimetria · Distribuzione trifase: fasi, squilibrio, neutro, cortocircuito trifase e fase-fase
 const PH=['L1','L2','L3'];
 // Icc trifase al punto di consegna: valore impostato oppure convenzionale CEI 0-21 per forniture fino a 33 kW (10 kA; oltre, impostare 15 kA)
-const ik3Of=()=>+SCx().ik3>0?+SCx().ik3:10;
+const ik3Of=()=>{if(+SCx().ik3>0)return+SCx().ik3;// stima senza calc(): evita la ricorsione
+ const cp=circ.map(c=>els.filter(e=>e.k==='el'&&e.c===c.id).reduce((s,e)=>s+(+e.P||0),0)*(+c.ku||1)),n=cp.filter(x=>x>0).length,kc=+proj.kc>0?+proj.kc:(n<=1?1:n<=3?.9:n<=5?.8:n<=9?.7:.6),Pk=cp.reduce((a,b)=>a+b,0)*kc/1000,pi=PIMP.find(x=>pdisp(x)>=Pk)||100;
+ return pdisp(pi)>33?15:10};
 const supplyTri=()=>circ.some(c=>c.sys==='3F')||totals().Pk>6000;
 // ripartizione delle fasi: i circuiti monofase con fase "auto" vanno sulla fase più scarica, dal più carico al meno carico
 function phaseMap(useSim){const out={},load={L1:0,L2:0,L3:0},cur=c=>useSim&&SIM.S&&SIM.S.c[c.id]?SIM.S.c[c.id].I:calc(c).Ib;
